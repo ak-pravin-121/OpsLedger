@@ -8,8 +8,16 @@ Built for the Frigga Cloud Labs Software Developer Intern technical assessment.
 
 Small DevOps teams often track releases and outages in chat messages or spreadsheets. That makes it hard to answer "what was deployed right before the site broke?", incidents get fixed but never recorded, and nobody has a quick view of how many serious issues are still open. DeployLog keeps releases and incidents together, with a live summary.
 
+## User workflows
+
+1. Register or log in.
+2. Check the dashboard for open and critical incidents.
+3. Report an incident and move it from Open to Investigating to Resolved.
+4. Log each deployment and filter the history to see what shipped before a problem.
+
 ## Features
 
+- **Register, log in and log out**; passwords are hashed with bcrypt, and data routes require a login token (valid for one day)
 - Create, view, edit and delete **incidents** (title, service, severity, status, description, reporter)
 - Change an incident's status from the list; `resolvedAt` is set and cleared automatically
 - Log and delete **deployments** (service, version, environment, result, notes, deployer)
@@ -24,6 +32,7 @@ Small DevOps teams often track releases and outages in chat messages or spreadsh
 |---|---|
 | Database | MongoDB Atlas, accessed with Mongoose |
 | Backend | Node.js, Express 4 |
+| Authentication | JSON Web Tokens, bcryptjs |
 | Frontend | React 18, Vite |
 | Tests | Jest, Supertest, mongodb-memory-server |
 
@@ -39,19 +48,20 @@ Browser (React)  --/api/*-->  Express routes  -->  Controllers  -->  Mongoose mo
 
 ```
 deploylog/
-├── client/                 React app (Vite)
+├── Frontend/                 React app (Vite)
 │   └── src/
 │       ├── api.js          the only place that calls fetch
 │       ├── pages/          Dashboard, IncidentsPage, DeploymentsPage
 │       └── components/     forms, badges, field wrapper
-└── server/
+├── docs/                   screenshots
+└── Backend/
     ├── src/
     │   ├── app.js          Express app (no port; imported by tests)
     │   ├── server.js       connects to MongoDB, then listens
-    │   ├── models/         Incident, Deployment (schemas + validation)
+    │   ├── models/         User, Incident, Deployment (schemas + validation)
     │   ├── controllers/    request logic
     │   ├── routes/         URL to controller mapping
-    │   ├── middleware/     error handling, id validation
+    │   ├── middleware/     auth check, error handling, id validation
     │   └── seed.js         optional sample data
     └── tests/              unit.test.js (no DB), api.test.js (in-memory DB)
 ```
@@ -110,7 +120,7 @@ curl -X POST http://localhost:5000/api/incidents \
 ### 2. Get the code and install
 
 ```bash
-git clone <your-repo-url>
+# clone this repository (use the green "Code" button for the URL), then:
 cd deploylog
 npm install                 # installs the root helper (concurrently)
 npm run install:all         # installs server and client dependencies
@@ -119,10 +129,10 @@ npm run install:all         # installs server and client dependencies
 ### 3. Configure the environment
 
 ```bash
-cp server/.env.example server/.env
+cp Backend/.env.example Backend/.env
 ```
 
-Open `server/.env` and set `MONGODB_URI` to your Atlas string, replacing `<username>` and `<password>` and keeping `/deploylog` as the database name:
+Open `Backend/.env` and set `MONGODB_URI` to your Atlas string, replacing `<username>` and `<password>` and keeping `/deploylog` as the database name:
 
 ```
 MONGODB_URI=mongodb+srv://myuser:mypassword@cluster0.abcde.mongodb.net/deploylog?retryWrites=true&w=majority
@@ -145,7 +155,7 @@ npm run dev
 - API: <http://localhost:5000/api/health>
 - App: <http://localhost:5173>
 
-No concurrently? Use two terminals: `npm run dev --prefix server` and `npm run dev --prefix client`.
+No concurrently? Use two terminals: `npm run dev --prefix Backend` and `npm run dev --prefix Frontend`.
 
 Optional sample data (replaces existing data in the `deploylog` database):
 
@@ -160,49 +170,31 @@ npm test
 ```
 
 - `unit.test.js` checks model validation and request checks that need no database.
+- Test files include a test token, so no real account is needed.
 - `api.test.js` runs full create, filter, update, delete and stats workflows against an in-memory MongoDB. The first run downloads a MongoDB binary, so it needs internet once. It never touches your Atlas data.
 
 ## Screenshots
+![alt text](login.png)
+![alt text](Register.png)
+![alt text](Dashboard.png)
+![alt text](incident.png)
+![alt text](deployment.png)
+## AI development experience
 
-Add your own after running `npm run seed`, then save them in `docs/`:
+**Code0 (CodeZero) VS Code extension:** I installed it and opened this project in its chat. My first task, writing register and login tests, did not run because the chat was set to GitHub Copilot CLI, which is not installed on my machine. I have not yet completed any development activity with Code0, so none is claimed here.
 
-- `docs/dashboard.png`
-- `docs/incidents.png`
-- `docs/deployments.png`
+**Other AI assistance:** I used Claude to help build the login and registration feature, the tests for it and this documentation.
 
-## AI-assisted development with Code0
-
-> **Fill this section yourself with what you actually did.** List 3 to 5 real examples from your own use of the Code0 VS Code extension. Reviewers want specific, honest accounts, including what Code0 got wrong.
-
-Copy this block once per example:
-
-### Example 1: <short title>
-
-- **Task:** what you were trying to do (for example, "write the Mongoose schema for incidents")
-- **Prompt given to Code0:** the actual prompt you used
-- **What Code0 produced:** a short description of the output
-- **What I checked or changed:** how you verified it, and what you edited or rejected, and why
-- **Outcome:** what you learned, or how it helped or slowed you down
+**Planned Code0 activities:** tracing the login flow, a security review of `Backend/src`, and adding authentication tests.
 
 ## Known limitations and next steps
 
-- Anyone can register, and every account can edit all data. Next step: invites and per-team access.
+- Anyone can register, and every account can view and edit all data. Next step: invites and roles.
 - No password reset or login rate limiting.
-- Lists are capped at 200 items with no pagination.
-- No real-time updates; the page refreshes data after your own actions.
-- Incident edits do not keep a history of who changed what.
-- Deployments cannot be edited, only created and deleted.
-- Tests cover the API; the React UI has no automated tests yet.
+- The login token is stored in `localStorage`, which a script injection flaw could expose.
+- `npm audit` reports vulnerabilities in the server dependencies that have not been reviewed yet.
+- Registration and login have no dedicated automated tests yet.
+- Lists are capped at 200 items with no pagination, and there are no real-time updates.
+- Deployments cannot be edited, and incident edits keep no history.
+- The React UI has no automated tests.
 
-## Publishing to GitHub
-
-```bash
-git init
-git add .
-git commit -m "DeployLog: MERN deployment and incident tracker"
-git branch -M main
-git remote add origin https://github.com/<your-username>/deploylog.git
-git push -u origin main
-```
-
-Before pushing, run `git status` and confirm `server/.env` is **not** listed.
