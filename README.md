@@ -206,5 +206,8 @@ npm test
 
 ## Repository
     
-    Github: https://github.com/ak-pravin-121/OpsLedger
-    Branch: main
+ ## Repository
+
+**GitHub:** [OpsLedger Repository](https://github.com/ak-pravin-121/OpsLedger)
+
+**Branch:** `main`
