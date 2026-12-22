@@ -173,12 +173,18 @@ npm test
 - Test files include a test token, so no real account is needed.
 - `api.test.js` runs full create, filter, update, delete and stats workflows against an in-memory MongoDB. The first run downloads a MongoDB binary, so it needs internet once. It never touches your Atlas data.
 
+
 ## Screenshots
-![alt text](login.png)
-![alt text](Register.png)
-![alt text](Dashboard.png)
-![alt text](incident.png)
-![alt text](deployment.png)
+
+![Login Page](./screenshots/login.png)
+
+![Register Page](./screenshots/register.png)
+
+![Dashboard](./screenshots/dashboard.png)
+
+![Incident](./screenshots/incident.png)
+
+![Deployment](./screenshots/deployment.png)
 ## AI development experience
 
 **Code0 (CodeZero) VS Code extension:** I installed it and opened this project in its chat. My first task, writing register and login tests, did not run because the chat was set to GitHub Copilot CLI, which is not installed on my machine. I have not yet completed any development activity with Code0, so none is claimed here.
